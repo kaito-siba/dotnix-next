@@ -63,7 +63,8 @@
         ];
         # 選ぶ画面の操作の案内 (CHROME)
         "mods/inbox/asks.js" = [
-          "Enter to select"
+          # 2.1.327 から "Enter to select" は key と action から組み立てられ、字として残らない
+          ''chord:"enter",action:"select"''
           "to navigate"
           "Esc to cancel"
           "Type something"
