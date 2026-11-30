@@ -24,9 +24,8 @@ let
 
   libName = "vimma-bin-${version}";
 
-  # 自前の updater は store を書き換えられないので止める。nix で入れたことを
-  # is-packaged-app で示し、about:vimma に「tarball を上から展開しろ」と
-  # 案内させない。
+  # Mozilla の updater を止める。Vimma 自前の updater は wrapper の lockPref で
+  # 止め、wrapFirefox が置く is-packaged-app で tarball 扱いされなくなる。
   policies = writeText "vimma-policies.json" (
     builtins.toJSON {
       policies.DisableAppUpdate = true;
@@ -69,17 +68,26 @@ stdenv.mkDerivation {
     mkdir -p "$out/lib/${libName}"
     cp -r * "$out/lib/${libName}"
 
-    echo "vimma-package=nix" > "$out/lib/${libName}/is-packaged-app"
-
     mkdir -p "$out/lib/${libName}/distribution"
     ln -s ${policies} "$out/lib/${libName}/distribution/policies.json"
 
     mkdir -p "$out/bin"
     ln -s "$out/lib/${libName}/vimma" "$out/bin/vimma"
-    # vimma-ctl は static-pie なので patchelf も wrapper も要らない。
-    ln -s "$out/lib/${libName}/vimma-ctl" "$out/bin/vimma-ctl"
 
     runHook postInstall
+  '';
+
+  # vimma-ctl は static-pie で、patchelf を通すと起動時に segfault する
+  # (RPATH の shrink も autoPatchelf も書き換える)。どちらも自動では走らせず、
+  # vimma-ctl を外した状態で autoPatchelf を呼ぶ。bin/vimma-ctl は
+  # wrapGAppsHook に包ませないよう、fixup の最後に置く。
+  dontPatchELF = true;
+  dontAutoPatchelf = true;
+  postFixup = ''
+    mv "$out/lib/${libName}/vimma-ctl" "$TMPDIR/vimma-ctl"
+    autoPatchelf "$out"
+    mv "$TMPDIR/vimma-ctl" "$out/lib/${libName}/vimma-ctl"
+    ln -s "$out/lib/${libName}/vimma-ctl" "$out/bin/vimma-ctl"
   '';
 
   passthru = {
