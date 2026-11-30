@@ -59,6 +59,7 @@ in
 
             # Desktop applications
             hm.chromium
+            hm.vimma
             hm.slack
             hm.vesktop
             hm.obs
