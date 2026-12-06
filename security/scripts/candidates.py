@@ -23,7 +23,8 @@ Per input (every root input except the stable nixpkgs and `follows`):
 - a candidate that is not due yet is kept as is: replacing it with a newer
   HEAD would restart its clock;
 - a candidate is dropped when flake.nix now points the input elsewhere, when
-  the lock already has it, or when upstream force-pushed it away;
+  the lock already has it or a later commit, or when upstream force-pushed it
+  away;
 - otherwise a HEAD that differs from the lock becomes the new candidate.
 A locked input whose HEAD has moved on since shows up twice in the table:
 once as locked, once as next week's candidate.
@@ -106,6 +107,11 @@ def main():
             cand = None
         if cand and not is_ancestor(hl, cand["rev"], hl["rev"]):
             rows.append((name, "dropped: upstream force-pushed it off the branch", cand["rev"][:12], cand["observed"], "", ""))
+            cand = None
+        # The lock was moved past the candidate by hand (e.g. to pick up a build
+        # fix); locking the candidate now would roll that back.
+        if cand and cur_rev and is_ancestor(hl, cand["rev"], cur_rev):
+            rows.append((name, "dropped: the lock is already past it", cand["rev"][:12], cand["observed"], "", ""))
             cand = None
         if cand:
             seen = (now - datetime.strptime(cand["observed"], ISO).replace(tzinfo=timezone.utc).timestamp()) / 86400
