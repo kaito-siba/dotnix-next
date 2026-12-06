@@ -8,6 +8,8 @@
       services.xremap = {
         enable = true;
         withNiri = true;
+        # 起動後に接続されたデバイス (USB の抜き差しを含む) も grab する。
+        watch = true;
         # fievel は xremap の出力を読んで仮想キーボードに書き戻すので、xremap が
         # fievel より後に起動するとそれも grab してループになる。名前は部分一致。
         extraArgs = [
