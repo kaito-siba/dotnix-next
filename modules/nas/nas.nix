@@ -14,6 +14,10 @@
         # mount.rclone ヘルパーを PATH に置く
         environment.systemPackages = [ pkgs.rclone ];
 
+        # rclone mount は FUSE を使う。26.11 から programs.fuse は opt-in になり、
+        # 今は gvfs 経由で有効になっているだけなので明示しておく。
+        programs.fuse.enable = true;
+
         sops.secrets = {
           "nas/user".sopsFile = ./secrets/nas.yaml;
           "nas/pass".sopsFile = ./secrets/nas.yaml;
