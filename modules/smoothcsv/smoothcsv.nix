@@ -14,7 +14,7 @@
         hash = "sha256-50Y15nuWWSqMg3z94r5CY8nRtW0DSSmDdFbyiLVLYuw=";
       };
 
-      contents = pkgs.appimageTools.extractType2 { inherit pname version src; };
+      contents = pkgs.appimageTools.extract { inherit pname version src; };
 
       smoothcsv = pkgs.appimageTools.wrapType2 {
         inherit pname version src;

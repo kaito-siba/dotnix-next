@@ -6,7 +6,7 @@
 
 | 層 | 対象 | 更新 |
 |---|---|---|
-| stable | nixpkgs (nixos-26.05)。ほぼ全部 | 週 1 の CI PR、自動 merge |
+| stable | nixpkgs (nixos-26.11)。ほぼ全部 | 週 1 の CI PR、自動 merge |
 | 例外 | nixpkgs-unstable から取るもの。`grep -rl pkgs-unstable modules` と、flake.nix で `follows = "nixpkgs-unstable"` の input | 週 1 の CI PR。7 日前に HEAD だった rev を lock する。仕組みは「input の冷却」 |
 | 直接 input | nixpkgs 以外の flake input。`inputs.nixpkgs.follows` は stable | 同上 |
 | バイナリ pin | flake.nix の URL に commit を書いた input と、modules 内で fetchurl の hash を固定しているもの | 手で上げる |
