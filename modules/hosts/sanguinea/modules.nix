@@ -74,6 +74,7 @@ in
             # Development
             hm.dev
             hm.herdr-app
+            hm.ghtkn
           ];
         }
       ];
