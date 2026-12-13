@@ -22,6 +22,7 @@ in
         printing
         xremap
         fievel
+        sbx
 
         # Hardware
         nvidia
@@ -74,6 +75,7 @@ in
             # Development
             hm.dev
             hm.ghtkn
+            hm.sbx
           ];
         }
       ];
