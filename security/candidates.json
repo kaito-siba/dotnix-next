@@ -1,92 +1,104 @@
 {
-  "flake-parts": {
-    "lastModified": 1796169493,
-    "observed": "2026-12-05T07:04:21Z",
+  "herdr": {
+    "lastModified": 1796504769,
+    "observed": "2026-12-12T14:25:04Z",
     "original": {
-      "owner": "hercules-ci",
-      "repo": "flake-parts",
+      "owner": "ogulcancelik",
+      "repo": "herdr",
       "type": "github"
     },
-    "rev": "63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc",
-    "url": "github:hercules-ci/flake-parts/63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc"
+    "rev": "fc0f99a5c54e40e60270c4f91c20ebaef03bb924",
+    "url": "github:ogulcancelik/herdr/fc0f99a5c54e40e60270c4f91c20ebaef03bb924"
   },
   "home-manager": {
-    "lastModified": 1796054176,
-    "observed": "2026-12-05T07:04:21Z",
+    "lastModified": 1797052598,
+    "observed": "2026-12-12T14:25:04Z",
     "original": {
       "owner": "nix-community",
-      "ref": "release-26.05",
+      "ref": "release-26.11",
       "repo": "home-manager",
       "type": "github"
     },
-    "rev": "8427ce843886296bcba163ed3c6ed4368a676362",
-    "url": "github:nix-community/home-manager/8427ce843886296bcba163ed3c6ed4368a676362"
+    "rev": "3be7d9ff828ecc71ea5f1228ccaa235e59c510a0",
+    "url": "github:nix-community/home-manager/3be7d9ff828ecc71ea5f1228ccaa235e59c510a0"
+  },
+  "nix-darwin": {
+    "lastModified": 1796951616,
+    "observed": "2026-12-12T14:25:04Z",
+    "original": {
+      "owner": "nix-darwin",
+      "ref": "nix-darwin-26.11",
+      "repo": "nix-darwin",
+      "type": "github"
+    },
+    "rev": "90450f8d2603387ac9b59e1c967ff6074d42a087",
+    "url": "github:nix-darwin/nix-darwin/90450f8d2603387ac9b59e1c967ff6074d42a087"
   },
   "nixpkgs-unstable": {
-    "lastModified": 1796087880,
-    "observed": "2026-12-05T07:04:21Z",
+    "lastModified": 1796840808,
+    "observed": "2026-12-12T14:25:04Z",
     "original": {
       "owner": "NixOS",
       "ref": "nixos-unstable",
       "repo": "nixpkgs",
       "type": "github"
     },
-    "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
-    "url": "github:NixOS/nixpkgs/c555305170f8bdcc9d420912c04cdf3d6d61d08c"
+    "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
+    "url": "github:NixOS/nixpkgs/a349d4b3ce421fa2a68b233bf13609665ebf0884"
   },
   "noctalia": {
-    "lastModified": 1796393461,
-    "observed": "2026-12-05T07:04:21Z",
+    "lastModified": 1797024899,
+    "observed": "2026-12-12T14:25:04Z",
     "original": {
       "owner": "noctalia-dev",
       "repo": "noctalia",
       "type": "github"
     },
-    "rev": "16e4fbe501dfc93813905a981a6b9e8724870577",
-    "url": "github:noctalia-dev/noctalia/16e4fbe501dfc93813905a981a6b9e8724870577"
+    "rev": "e5c771ee5f3956628a093ed2b9e2f89224aded33",
+    "url": "github:noctalia-dev/noctalia/e5c771ee5f3956628a093ed2b9e2f89224aded33"
   },
   "sops-nix": {
-    "lastModified": 1796303628,
-    "observed": "2026-12-05T07:04:21Z",
+    "lastModified": 1796436265,
+    "observed": "2026-12-12T14:25:04Z",
     "original": {
       "owner": "Mic92",
       "repo": "sops-nix",
       "type": "github"
     },
-    "rev": "d797e27c9d03344ffafabb8552549441517b04df",
-    "url": "github:Mic92/sops-nix/d797e27c9d03344ffafabb8552549441517b04df"
-  },
-  "sqlit": {
-    "lastModified": 1795794822,
-    "observed": "2026-12-05T07:04:21Z",
-    "original": {
-      "owner": "Maxteabag",
-      "repo": "sqlit",
-      "type": "github"
-    },
-    "rev": "e1d3a3f6623cb4f174eb2dd0feca69b4a8452e8f",
-    "url": "github:Maxteabag/sqlit/e1d3a3f6623cb4f174eb2dd0feca69b4a8452e8f"
+    "rev": "c60841d57ffe90c58b845298e873b63cca15afdd",
+    "url": "github:Mic92/sops-nix/c60841d57ffe90c58b845298e873b63cca15afdd"
   },
   "trcc-linux": {
-    "lastModified": 1796276664,
-    "observed": "2026-12-05T07:04:21Z",
+    "lastModified": 1796940352,
+    "observed": "2026-12-12T14:25:04Z",
     "original": {
       "owner": "Lexonight1",
       "repo": "thermalright-trcc-linux",
       "type": "github"
     },
-    "rev": "4f284f27f2d751a3889f1745b008cd076142a60e",
-    "url": "github:Lexonight1/thermalright-trcc-linux/4f284f27f2d751a3889f1745b008cd076142a60e"
+    "rev": "8f1bf4ecbb30414227048f2bcbf0060ac2cb7de6",
+    "url": "github:Lexonight1/thermalright-trcc-linux/8f1bf4ecbb30414227048f2bcbf0060ac2cb7de6"
+  },
+  "xremap": {
+    "lastModified": 1796470725,
+    "observed": "2026-12-12T14:25:04Z",
+    "original": {
+      "owner": "xremap",
+      "repo": "nix-flake",
+      "type": "github"
+    },
+    "rev": "d62ab7b014e793b9d9a628fd6526c6bd023cb044",
+    "url": "github:xremap/nix-flake/d62ab7b014e793b9d9a628fd6526c6bd023cb044"
   },
   "zen-browser": {
-    "lastModified": 1796363145,
-    "observed": "2026-12-05T07:04:21Z",
+    "lastModified": 1797052918,
+    "observed": "2026-12-12T14:25:04Z",
     "original": {
       "owner": "0xc000022070",
       "repo": "zen-browser-flake",
       "type": "github"
     },
-    "rev": "14997099cea2696c3b2e7a986e48f562739cf07a",
-    "url": "github:0xc000022070/zen-browser-flake/14997099cea2696c3b2e7a986e48f562739cf07a"
+    "rev": "fa23d4aa76b2badbc2b241078415016888a576af",
+    "url": "github:0xc000022070/zen-browser-flake/fa23d4aa76b2badbc2b241078415016888a576af"
   }
 }
