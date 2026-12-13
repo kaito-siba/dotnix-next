@@ -6,9 +6,15 @@
       # WoL で起こされ、合成が終わったら suspend する
       systemd.services.tts = {
         description = "Irodori-TTS-Server (anime-tts-factory)";
-        after = [ "network-online.target" "tailscaled.service" ];
+        after = [
+          "network-online.target"
+          "tailscaled.service"
+        ];
         wants = [ "network-online.target" ];
-        path = [ config.nix.package "/run/current-system/sw" ];
+        path = [
+          config.nix.package
+          "/run/current-system/sw"
+        ];
         serviceConfig = {
           User = "rkv12";
           WorkingDirectory = "/home/rkv12/repos/github.com/kaito-siba/anime-tts-factory";
@@ -20,7 +26,7 @@
       networking.firewall.interfaces."tailscale0".allowedTCPPorts = [ 8088 ];
 
       wake-lease.services.tts = {
-        healthUrl = "http://100.94.128.11:8088/health";
+        healthUrl = "http://100.110.71.39:8088/health";
         allowedNodes = [ "twit-curator" ];
       };
     };
