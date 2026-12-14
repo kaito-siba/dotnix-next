@@ -5,8 +5,8 @@
       yazi-plugins = pkgs.fetchFromGitHub {
         owner = "yazi-rs";
         repo = "plugins";
-        rev = "de53d90cb2740f84ae595f93d0c4c23f8618a9e4";
-        hash = "sha256-ixZKOtLOwLHLeSoEkk07TB3N57DXoVEyImR3qzGUzxQ=";
+        rev = "97fc4fe162280bbb9bc0d9d77c3c46a1f2518036";
+        hash = "sha256-yOdK1DM7SQEhtF4sjVZUxrsftvcNS5dD23dC90zb5y4=";
       };
       yazi-flavors = pkgs.fetchFromGitHub {
         owner = "yazi-rs";
