@@ -78,7 +78,7 @@
     # ときは upstream の release から 7 日以上空ける。look.cachix の鍵は darwin
     # では何もビルドしないので追加しない。
     look = {
-      url = "github:kunkka19xx/look/c52825e59341d5c6c38359f07c8c2728cca9f03a";
+      url = "github:kunkka19xx/look/1e7318089b0f2b6ad1ec373114cda61948daf79c";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
