@@ -20,21 +20,50 @@
       # sbx の端末が失われた後に、core が走らせる物。sbx を元と同じ引数で起こし直して、同じ session を開く
       # sbx の CLI は daemon が居ないと呼んだ端末の中に daemon を起こし、その daemon は端末を閉じると herdr-core に kill される (../sbx/sbx.nix)
       # core は login より前に起きて端末を戻す事があるので、user service の daemon が上がるのを待つ
+      # sbx は 1 つの environment の準備を 1 回に 1 つしか受け付けず、後から来た方を待たせずに落とす。core は端末を一斉に戻すので、同じ folder の sbx は先の物が agent を起こし終えるまで待つ
       sbx-resume = pkgs.writeShellApplication {
         name = "herdr-sbx-resume";
+        runtimeInputs = [
+          pkgs.coreutils
+          pkgs.jq
+          pkgs.util-linux
+        ];
         text = ''
           if [ $# -lt 2 ]; then
-            echo "usage: herdr-sbx-resume <session id> <sbx の引数>..." >&2
+            echo "usage: herdr-sbx-resume <session-id> <sbx-args>..." >&2
             exit 2
           fi
           session=$1
           shift
           if ! systemctl --user is-active --quiet sbx-daemon; then
-            echo "herdr-sbx-resume: sbx-daemon が上がるのを待っている" >&2
+            echo "herdr-sbx-resume: waiting for sbx-daemon to start" >&2
             until systemctl --user is-active --quiet sbx-daemon; do
               sleep 2
             done
           fi
+
+          lockdir="''${XDG_RUNTIME_DIR:-/tmp}/herdr-sbx-resume"
+          mkdir -p "$lockdir"
+          exec 9>"$lockdir/$(printf '%s' "$PWD" | sha256sum | cut -c1-16).lock"
+          if ! flock -n 9; then
+            echo "herdr-sbx-resume: waiting for another sbx in this folder to finish starting" >&2
+            flock 9
+          fi
+          # lock は裏の subshell が持ち、この端末で Claude Code が起きるか sbx が終わるまで離さない
+          # 端末の address が無ければ agent が起きたかを見られないので、60 秒で離す
+          pid=$$
+          limit=600
+          [ -n "''${HC_TERMINAL_ID:-}" ] || limit=60
+          (
+            for _ in $(seq "$limit"); do
+              kill -0 "$pid" 2>/dev/null || exit 0
+              if [ -n "''${HC_TERMINAL_ID:-}" ] && hc get "$HC_TERMINAL_ID" --json 2>/dev/null | jq -e '.status.app == "claude-code"' >/dev/null; then
+                exit 0
+              fi
+              sleep 1
+            done
+          ) </dev/null >/dev/null 2>&1 &
+          exec 9>&-
           exec sbx "$@" -- --resume "$session"
         '';
       };
