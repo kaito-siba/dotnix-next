@@ -1,7 +1,7 @@
 {
   # herdr-app の端末で動く Claude Code を、reboot や core の停止の後に同じ会話で起こし直させる (./claude-resume/claude-resume.py)
   # Claude Code は自分では OSC 7577 を出さないので、hook から出す (herdrdev/herdr-core#510)
-  # sbx の sandbox の中の Claude Code には host の hook を渡さないので、task-notes watch (./task-notes.nix) が turn の終わりに host から伝える
+  # sbx の sandbox の中の Claude Code には host の hook を渡さないので、task-notes watch (./task-notes.nix) が sbx の起動と turn の終わりに host から伝える
   flake.modules.homeManager.herdr-app =
     {
       pkgs,

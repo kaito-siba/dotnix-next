@@ -642,10 +642,24 @@ def summarize(job):
     prune()
 
 
+def resume_sbx(address):
+    """sbx の端末が既存の session に入り直していれば、turn を待たずに再開の仕方を core に伝える (../claude-resume.nix)
+
+    session id は sbx の引数の -- --resume <id> から取る。入り直した後に発言しないまま端末が失われても戻せる。
+    """
+    try:
+        return subprocess.Popen(["herdr-claude-resume", "sbx", address],
+                                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, start_new_session=True)
+    except OSError as e:
+        print(f"task-notes: herdr-claude-resume: {e}", file=sys.stderr)
+        return None
+
+
 def watch():
     """hc events を追い、sbx の端末で Claude Code の turn が終わったら summarize を始める。
 
     host で動く Claude Code は Stop hook が summarize を始めるので、ここでは扱わない。
+    sbx が端末の foreground になった時は resume_sbx も呼ぶ。
     hc events が切れたら (core の再起動など) 非 0 で終わり、service の再起動に任せる。
     """
     events = subprocess.Popen(["hc", "events", "--json"], stdout=subprocess.PIPE, text=True)
@@ -660,6 +674,9 @@ def watch():
         # 最初の行と、追い付けなかった時に来る missed は、全ての端末の snapshot
         if "terminals" in o or o.get("method") == "missed":
             terminals = {t["address"]: t for t in (o if "terminals" in o else p).get("terminals") or []}
+            # 他の machine の端末 ("<machine>/t7") は、その machine の watch が扱う
+            jobs += [j for a, t in terminals.items()
+                     if (t.get("foreground") or {}).get("name") == "sbx" and "/" not in a and (j := resume_sbx(a))]
             continue
         if o.get("method") != "event":
             continue
@@ -672,6 +689,8 @@ def watch():
             continue
         elif kind == "foreground":
             terminals[address]["foreground"] = data
+            if data.get("name") == "sbx" and "/" not in address and (job := resume_sbx(address)):
+                jobs.append(job)
         elif kind in ("finished", "lost"):
             terminals[address].pop("foreground", None)
         elif kind == "status":
