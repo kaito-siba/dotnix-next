@@ -1,8 +1,9 @@
 """herdr の端末で動く Claude Code の、起こし直し方を herdr-core に伝える。
 
   herdr-claude-resume                    Claude Code の SessionStart と Stop の hook。claude --resume <session id> を伝える
-  herdr-claude-resume sbx <t> <session>  端末 t の sbx の sandbox の中の session を、herdr-sbx-resume で伝える。
-                                         task-notes watch が turn の終わりに呼ぶ
+  herdr-claude-resume sbx <t> [session]  端末 t の sbx の sandbox の中の session を、herdr-sbx-resume で伝える。
+                                         session を省くと、sbx の引数の -- --resume <id> から取る。
+                                         task-notes watch が、sbx の起動と turn の終わりに呼ぶ
 
 core は OSC 7577 で伝えられた argv を、keep の端末が失われた時 (reboot、crash、core の停止) に同じ pane で
 走らせる。報告の形は herdr-core の crates/herdr-core/src/resume/protocol.rs に従う:
@@ -154,13 +155,28 @@ def resume_args(argv, cwd):
     return None
 
 
-def sbx(terminal, session):
-    if not SESSION_ID.match(session):
-        return
+def argv_session(argv):
+    """sbx に渡した agent の引数 (-- の後) にある --resume の session id"""
+    if "--" not in argv:
+        return None
+    rest = argv[argv.index("--") + 1:]
+    for i, arg in enumerate(rest):
+        if arg in ("--resume", "-r") and i + 1 < len(rest):
+            return rest[i + 1]
+        if arg.startswith("--resume="):
+            return arg.split("=", 1)[1]
+    return None
+
+
+def sbx(terminal, session=None):
     out = subprocess.run(["hc", "get", terminal, "--json"], capture_output=True, text=True, check=True).stdout
     fg = json.loads(out).get("foreground") or {}
     pid = fg.get("pid")
     if fg.get("name") != "sbx" or not pid:
+        return
+    if session is None:
+        session = argv_session(fg.get("argv") or [])
+    if not session or not SESSION_ID.match(session):
         return
     with open(f"/proc/{pid}/environ", "rb") as f:
         env = dict(e.split(b"=", 1) for e in f.read().split(b"\0") if b"=" in e)
@@ -175,8 +191,8 @@ def sbx(terminal, session):
 
 if __name__ == "__main__":
     try:
-        if sys.argv[1:2] == ["sbx"] and len(sys.argv) == 4:
-            sbx(sys.argv[2], sys.argv[3])
+        if sys.argv[1:2] == ["sbx"] and len(sys.argv) in (3, 4):
+            sbx(*sys.argv[2:])
         else:
             hook()
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
