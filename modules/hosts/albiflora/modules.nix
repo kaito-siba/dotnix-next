@@ -79,7 +79,6 @@ in
 
             # Development
             hm.dev
-            hm.ghtkn
           ];
         }
       ];
