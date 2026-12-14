@@ -1,16 +1,20 @@
-"""herdr の端末で動く Claude Code の、起こし直し方 (claude --resume <session id>) を herdr-core に伝える。
+"""herdr の端末で動く Claude Code の、起こし直し方を herdr-core に伝える。
 
-Claude Code の SessionStart と Stop の hook から呼ばれる。core は OSC 7577 で伝えられた argv を、keep の
-端末が失われた時 (reboot、crash、core の停止) に同じ pane で走らせる。報告の形は herdr-core の
-crates/herdr-core/src/resume/protocol.rs に従う:
+  herdr-claude-resume                    Claude Code の SessionStart と Stop の hook。claude --resume <session id> を伝える
+  herdr-claude-resume sbx <t> <session>  端末 t の sbx の sandbox の中の session を、herdr-sbx-resume で伝える。
+                                         task-notes watch が turn の終わりに呼ぶ
+
+core は OSC 7577 で伝えられた argv を、keep の端末が失われた時 (reboot、crash、core の停止) に同じ pane で
+走らせる。報告の形は herdr-core の crates/herdr-core/src/resume/protocol.rs に従う:
 
   ESC ] 7577 ; pid=<owner>:time=<unix 秒>:argv=<base64>,...:cwd=<base64>:mac=<sha256 hex> BEL
 
 mac は `pid=...:cwd=...` の部分と ":" と OSC7577_TOKEN を続けた物の SHA-256。core は time が 60 秒より
 ずれた報告を捨てる。owner の process が終わると 2 秒で記録を消すので、/exit で閉じた session は戻らない。
 
-OSC7577_TOKEN は herdr-core 0.1.23 以上が端末に渡す。TUI の herdr と sbx の sandbox の中には無いので、
-そこでは何もしない。
+OSC7577_TOKEN は herdr-core 0.1.23 以上が端末に渡す。TUI の herdr には無いので、そこでは何もしない。
+sandbox の中にも渡さない。token があれば、sandbox が host で走るコマンドを core に登録できてしまう。
+なので sandbox の中の Claude Code の分は、host の sbx の process を owner にして host から伝える。
 """
 
 import base64
@@ -24,6 +28,8 @@ import time
 
 # nixpkgs の claude-code は makeWrapper で包まれ、本体の comm は .claude-wrapped になる
 CLAUDE = re.compile(r"^\.?claude(-wrapped)?$")
+# sandbox の中の session id は、sandbox が書ける folder の file 名から来る。sbx の引数に渡すので形を絞る
+SESSION_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 
 
 def b64(s):
@@ -77,7 +83,16 @@ def conversed(transcript):
         return False
 
 
-def main():
+def send(pid, tty, token, argv, cwd):
+    body = f"pid={pid}:time={int(time.time())}:argv={','.join(b64(a) for a in argv)}"
+    if cwd and os.path.isabs(cwd):
+        body += f":cwd={b64(cwd)}"
+    mac = hashlib.sha256(f"{body}:{token}".encode()).hexdigest()
+    with open(tty, "wb", buffering=0) as out:
+        out.write(f"\x1b]7577;{body}:mac={mac}\x07".encode())
+
+
+def hook():
     token = os.environ.get("OSC7577_TOKEN")
     if not token or os.environ.get("TASK_NOTES_SUMMARY"):
         return
@@ -96,18 +111,74 @@ def main():
     if found is None:
         return
     pid, tty = found
-    body = f"pid={pid}:time={int(time.time())}:argv={b64('claude')},{b64('--resume')},{b64(session)}"
-    cwd = event.get("cwd")
-    if cwd and os.path.isabs(cwd):
-        body += f":cwd={b64(cwd)}"
-    mac = hashlib.sha256(f"{body}:{token}".encode()).hexdigest()
-    with open(f"/dev/{tty}", "wb", buffering=0) as out:
-        out.write(f"\x1b]7577;{body}:mac={mac}\x07".encode())
+    send(pid, f"/dev/{tty}", token, ["claude", "--resume", session], event.get("cwd"))
+
+
+def sandbox_name(args, cwd):
+    """sbx run の引数か、workspace の folder から決めた sandbox の名前。決まらなければ None"""
+    boxes = json.loads(subprocess.run(["sbx", "ls", "--json"], capture_output=True, text=True, check=True).stdout)
+    names = {box.get("name") for box in boxes} - {None}
+    for i, arg in enumerate(args):
+        if arg == "--name" and i + 1 < len(args):
+            return args[i + 1] if args[i + 1] in names else None
+        if arg.startswith("--name="):
+            name = arg.split("=", 1)[1]
+            return name if name in names else None
+    # 位置引数は agent の名前か sandbox の名前のどちらか
+    for arg in args:
+        if arg in names:
+            return arg
+    # workspace は "host の path[:中の path][:ro]" の形で、最初の物が sbx を起こした folder
+    rooted = [box["name"] for box in boxes if (box.get("workspaces") or [""])[0].split(":")[0] == cwd]
+    return rooted[0] if len(rooted) == 1 else None
+
+
+def resume_args(argv, cwd):
+    """端末で動いている sbx を、同じ sandbox に入り直させる sbx の引数。agent の引数 (-- の後) は含めない。決まらなければ None"""
+    # 包まれた sbx は argv の先頭に interpreter が来るので、basename が sbx の所から読む
+    start = next((i for i, arg in enumerate(argv) if os.path.basename(arg) == "sbx"), None)
+    if start is None:
+        return None
+    args = argv[start + 1:]
+    if "--" in args:
+        args = args[:args.index("--")]
+    if "--cloud" in args:
+        return None
+    # sbx env run は folder の sbxenv.yaml から sandbox を決め、host 側の lifecycle コマンドや MCP も起こすので、同じ引数で入り直す
+    if args[:2] == ["env", "run"]:
+        return args
+    # sbx run の agent の位置引数は、sandbox が既にあると選ぶ prompt を出すので、名前で入り直す
+    if args[:1] == ["run"]:
+        name = sandbox_name(args[1:], cwd)
+        return ["run", "--name", name] if name else None
+    return None
+
+
+def sbx(terminal, session):
+    if not SESSION_ID.match(session):
+        return
+    out = subprocess.run(["hc", "get", terminal, "--json"], capture_output=True, text=True, check=True).stdout
+    fg = json.loads(out).get("foreground") or {}
+    pid = fg.get("pid")
+    if fg.get("name") != "sbx" or not pid:
+        return
+    with open(f"/proc/{pid}/environ", "rb") as f:
+        env = dict(e.split(b"=", 1) for e in f.read().split(b"\0") if b"=" in e)
+    token = env.get(b"OSC7577_TOKEN", b"").decode()
+    tty = os.readlink(f"/proc/{pid}/fd/0")
+    if not token or not tty.startswith("/dev/pts/"):
+        return
+    args = resume_args(fg.get("argv") or [], fg.get("cwd"))
+    if args:
+        send(pid, tty, token, ["herdr-sbx-resume", session, *args], fg.get("cwd"))
 
 
 if __name__ == "__main__":
     try:
-        main()
-    except (OSError, subprocess.CalledProcessError) as error:
+        if sys.argv[1:2] == ["sbx"] and len(sys.argv) == 4:
+            sbx(sys.argv[2], sys.argv[3])
+        else:
+            hook()
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
         # hook の失敗で Claude Code の turn を止めない
         print(f"herdr-claude-resume: {error}", file=sys.stderr)
