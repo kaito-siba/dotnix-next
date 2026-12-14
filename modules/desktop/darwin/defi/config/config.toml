@@ -1,10 +1,29 @@
 # Overrides only; see https://github.com/qeude/Defi/blob/main/CONFIGURATION.md
-# for the defaults. Ported from the OmniWM settings: the niri muscle memory on
-# Option (Alt+HJKL, Alt+R width presets, Alt+O overview...).
+# for the defaults. Mirrors the Alt bindings of the niri config
+# (modules/desktop/linux/niri/config/config.kdl): Alt+HJKL, Alt+R width
+# presets, Alt+O overview...
 
-# Every generated default binding moves from Ctrl+Alt to Alt, so Alt+arrows,
-# Alt+1..9, Alt+O, Alt+F, Alt+C, Alt+minus/equal etc. work as generated.
-default_key_modifier = "alt"
+# Every built-in shortcut moves from Ctrl+Alt to Alt.
+mod = "alt"
+
+# Like niri's Alt layer, Defi only takes Option (+Shift / +Ctrl) with letters,
+# digits and punctuation. Arrows and the navigation keys (Fn+arrows on a
+# laptop) stay with the apps, where Option+arrows move by word. The mod-cmd
+# move layer is off too: its commands already sit on Shift / Ctrl below, and
+# Cmd+Option chords belong to the apps (Cmd+Option+I opens devtools).
+disabled_keys = [
+  "mod-left", "mod-right", "mod-up", "mod-down",
+  "mod-shift-left", "mod-shift-right", "mod-shift-up", "mod-shift-down",
+  "mod-cmd-left", "mod-cmd-right", "mod-cmd-up", "mod-cmd-down",
+  "mod-shift-cmd-left", "mod-shift-cmd-right", "mod-shift-cmd-up", "mod-shift-cmd-down",
+  "mod-home", "mod-end", "mod-pageup", "mod-pagedown",
+  "mod-shift-pageup", "mod-shift-pagedown",
+  "mod-cmd-home", "mod-cmd-end", "mod-cmd-pageup", "mod-cmd-pagedown",
+  "mod-cmd-h", "mod-cmd-j", "mod-cmd-k", "mod-cmd-l", "mod-cmd-i", "mod-cmd-u",
+  "mod-cmd-1", "mod-cmd-2", "mod-cmd-3", "mod-cmd-4", "mod-cmd-5",
+  "mod-cmd-6", "mod-cmd-7", "mod-cmd-8", "mod-cmd-9",
+  "mod-shift-cmd-h", "mod-shift-cmd-j", "mod-shift-cmd-k", "mod-shift-cmd-l",
+]
 
 [layout]
 default_column_width = 0.5
@@ -26,19 +45,23 @@ width = 2
 color = "#FF45382C" # #AARRGGBB: alpha first, 8 digits required
 
 [keys]
-# Focus / move within the strip (j/k come from the generated defaults).
+# Focus / move within the strip (j/k come from the built-in defaults). The
+# built-in alt-shift-j/k focus monitors; keep them moving the window.
 "alt-h" = "focus-column left"
 "alt-l" = "focus-column right"
 "alt-shift-h" = "move-column left"
+"alt-shift-j" = "move-window down"
+"alt-shift-k" = "move-window up"
 "alt-shift-l" = "move-column right"
 
-# Workspaces: U = next (down), I = previous (up).
+# Workspaces: U = next (down), I = previous (up). Alt+Shift+U/I reorder them
+# (built in).
 "alt-u" = "focus-workspace down"
 "alt-i" = "focus-workspace up"
 "ctrl-alt-u" = "move-column-to-workspace down"
 "ctrl-alt-i" = "move-column-to-workspace up"
-"ctrl-alt-shift-down" = "move-window-to-workspace down"
-"ctrl-alt-shift-up" = "move-window-to-workspace up"
+"ctrl-alt-shift-u" = "move-window-to-workspace down"
+"ctrl-alt-shift-i" = "move-window-to-workspace up"
 
 # Alt+Shift+N moves the window, Ctrl+Alt+N the whole column.
 "alt-shift-1" = "move-window-to-workspace-position 1"
@@ -64,18 +87,27 @@ color = "#FF45382C" # #AARRGGBB: alpha first, 8 digits required
 "alt-comma" = "join-window left"
 "alt-period" = "unjoin-windows"
 
-# Width presets on R (the generated alt-r is unjoin, now on alt-period).
+# Sizes, as in niri.
 "alt-r" = "cycle-width next"
+"alt-minus" = "set-column-width -10%"
+"alt-shift-equal" = "set-column-width +10%"
+"alt-shift-r" = "switch-preset-window-height"
+"ctrl-alt-r" = "reset-window-height"
+"ctrl-alt-minus" = "set-window-height -10%"
+"ctrl-alt-shift-equal" = "set-window-height +10%"
 "alt-v" = "toggle-floating"
 "alt-f" = "maximize-column"
 
 # Monitors: the ultrawide sits above the built-in display.
+"ctrl-alt-h" = "focus-monitor left"
 "ctrl-alt-j" = "focus-monitor down"
 "ctrl-alt-k" = "focus-monitor up"
-"ctrl-alt-shift-h" = "move-window-to-monitor left"
-"ctrl-alt-shift-j" = "move-window-to-monitor down"
-"ctrl-alt-shift-k" = "move-window-to-monitor up"
-"ctrl-alt-shift-l" = "move-window-to-monitor right"
+"ctrl-alt-l" = "focus-monitor right"
+"ctrl-alt-shift-h" = "move-column-to-monitor left"
+"ctrl-alt-shift-j" = "move-column-to-monitor down"
+"ctrl-alt-shift-k" = "move-column-to-monitor up"
+"ctrl-alt-shift-l" = "move-column-to-monitor right"
 
 # Others
 "alt-o" = "toggle-overview"
+"alt-q" = "close-window"

@@ -33,7 +33,7 @@
       ...
     }:
     let
-      version = "0.8.0";
+      version = "0.12.1";
       log = "${config.home.homeDirectory}/Library/Logs/Defi.log";
 
       defi = pkgs.stdenvNoCC.mkDerivation {
@@ -42,7 +42,7 @@
 
         src = pkgs.fetchurl {
           url = "https://github.com/qeude/Defi/releases/download/v${version}/Defi-v${version}.zip";
-          hash = "sha256-LELYYF+VcR+JxK7oDx953vZ2NFCRc2dbm6d+d7Puc0Y=";
+          hash = "sha256-gXUxCjlVUik04/wZO8izKgwqLT7Bd/OOLJNazhJnm30=";
         };
 
         nativeBuildInputs = [ pkgs.unzip ];
