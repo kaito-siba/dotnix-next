@@ -44,7 +44,6 @@ in
             hm.dev
             hm.ai
             hm.herdr-app
-            hm.ghtkn
 
             # Time tracking
             hm.activitywatch
