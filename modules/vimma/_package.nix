@@ -20,7 +20,7 @@ let
   # upstream の release tarball (Firefox のバイナリと同じ作り)。上げるときは
   # release から 7 日以上空け、version と hash を一緒に書き換える。hash は
   # release の SHA256SUMS の値を SRI にしたもの。
-  version = "0.1.22";
+  version = "0.1.28";
 
   libName = "vimma-bin-${version}";
 
@@ -38,7 +38,7 @@ stdenv.mkDerivation {
 
   src = fetchurl {
     url = "https://github.com/vimma-browser/vimma/releases/download/v${version}/vimma-${version}-linux-x86_64.tar.xz";
-    hash = "sha256-a+IFefIrMDmP1mkqzT8eOwLzP7PtURMl0fl0vM/53BI=";
+    hash = "sha256-npyCa+IHiiCynw1imT29uSAZ0AE1flcFQTbJm/ifid0=";
   };
 
   nativeBuildInputs = [
