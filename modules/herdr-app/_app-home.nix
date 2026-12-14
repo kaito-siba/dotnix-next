@@ -5,7 +5,7 @@
   writeText,
   jq,
   python3,
-  # 同梱の layout / mod を写す元の tag。_package.nix の version と揃える。
+  # 同梱の mod を写す元の tag。_package.nix の version と揃える。
   appVersion,
   # inbox (./mods/inbox) が Slack の依頼と commitment (自分への約束) を読み書き
   # する、aw-secretary の API の URL。無ければ null。
@@ -24,18 +24,21 @@ let
   # 原本を取ってきて差分だけ当てる。原本が変わって差分が当たらなくなったら build が落ちる。
   # hash は bump のたびに書き換える。
   upstream =
-    path: hash:
+    version: path: hash:
     fetchurl {
-      url = "https://raw.githubusercontent.com/herdrdev/herdr-app/v${appVersion}/defaults/${path}";
+      url = "https://raw.githubusercontent.com/herdrdev/herdr-app/v${version}/defaults/${path}";
       inherit hash;
     };
 
-  mainLayout = upstream "layouts/main.json" "sha256-tEONr88ao3mw0ItiqXrzezG7Y7n/nlU30YSKjyIb6n8=";
-  tabsMod = upstream "mods/tabs/main.js" "sha256-8IDeCL2xjkndsDnqD/GGupxlkf4kKyhbgYSnk+GQ6o4=";
-  chromeMod = upstream "mods/workspace-chrome/main.js" "sha256-pNHLMATo+d1KSmnYHMl1cIBxFLlfe9hRZhlXRkUtJtc=";
-  paneMod = upstream "mods/pane/main.js" "sha256-m7kCjfBCga2IYWXsDrn8CorG763zmrxNaqCv0TcIecc=";
-  agentsMod = upstream "mods/agents/main.js" "sha256-PvcUu/GH+BxPu5GUn0+iuS8NztosUsm8Aeq+xfPX4MQ=";
-  statusMod = upstream "mods/workspace-status/main.js" "sha256-vcThtGhlDBs7we4IH8eLqzHO+6+WkzqSAPquxYs8D1k=";
+  # main layout の原本だけは 0.1.16 に留める。0.1.19 からの main layout は sheet-side / sheet-tabs / sheet-pane で組まれ、brand と status の block を持たない
+  # lycoreco はその部品をほぼ全て自前の mod に差し替えるので、旧来の mod (tabs、agents、pane、workspace-chrome、workspace-status) で組む骨格を使う
+  # 自分の layout が旧来の mod を使う事は defaults/AGENTS.md で認められている
+  mainLayout = upstream "0.1.16" "layouts/main.json" "sha256-tEONr88ao3mw0ItiqXrzezG7Y7n/nlU30YSKjyIb6n8=";
+  tabsMod = upstream appVersion "mods/tabs/main.js" "sha256-8IDeCL2xjkndsDnqD/GGupxlkf4kKyhbgYSnk+GQ6o4=";
+  chromeMod = upstream appVersion "mods/workspace-chrome/main.js" "sha256-pNHLMATo+d1KSmnYHMl1cIBxFLlfe9hRZhlXRkUtJtc=";
+  paneMod = upstream appVersion "mods/pane/main.js" "sha256-N6LVbnpC2h0fBNvokBSoc/fSE5anAIpZIKVKteMIpFc=";
+  agentsMod = upstream appVersion "mods/agents/main.js" "sha256-uprt+aPG9RgIANq3MY7jGTvvRKaqQP4jgd9v0absuk8=";
+  statusMod = upstream appVersion "mods/workspace-status/main.js" "sha256-dGjUN3p9ofGmPdTpu/rYtO+aN+wwRzR7X6RcMgECDo8=";
 
   # 左バーの Agents の一覧 (./mods/cheki-agents) の丸い字、M PLUS Rounded 1c。
   # 2026-11-12 の版 (v1.060) は冷ます日数に満たないので、その前の commit に留める。
@@ -146,12 +149,12 @@ runCommand "herdr-app-home"
     # pane の header: agent の pane は、program の名前 ("Claude Code") ではなく
     # agent が付けた端末の title で呼ぶ。Claude Code は session の名前を title に
     # する。前に付く状態の印は落とす (agents mod の clean と同じ)。title が無い間
-    # は program の名前のまま。
+    # は program の名前のまま。pane に付けた名前 (pane.rename) は title より優先する。
     install -m644 ${paneMod} $out/mods/titled-pane/main.js
     substituteInPlace $out/mods/titled-pane/main.js \
       --replace-fail \
-        'const name = ((p.program?.agent' \
-        'const name = (p.program?.agent && (p.title ?? "").replace(/^[^\p{L}\p{N}\p{Ps}\p{Pi}]+/u, "").trim()) || ((p.program?.agent'
+        'const name = p.name || ((p.program?.agent' \
+        'const name = p.name || (p.program?.agent && (p.title ?? "").replace(/^[^\p{L}\p{N}\p{Ps}\p{Pi}]+/u, "").trim()) || ((p.program?.agent'
     echo '{ "place": "none", "title": "Pane header" }' > $out/mods/titled-pane/mod.json
 
     # 下端の bar: Claude Code と Codex の利用上限の bar (./mods/limit-status/limits.js) を、

@@ -125,7 +125,9 @@ export default class ChekiAgents extends Agents {
     // 木の中に出る sub-agent は、pin されていない限り自分の行を持たない (同梱の物と同じ)
     const nested = new Set(list.flatMap(a => this.tree(all, a.address).map(s => s.t.address)));
     list = list.filter(a => a.pinned || !nested.has(a.address));
-    const urgency = new Map(list.map(a => [a.address, Math.max(this.rank(a), ...this.tree(all, a.address).map(s => RANK[kidStatus(s.t, this.listed)] ?? 0))]));
+    // helper の done はその行だけの知らせで、働いている親を上へ引き上げない (同梱の物と同じ)
+    const kidRank = k => { const s = kidStatus(k, this.listed); return RANK[s === "done" ? "idle" : s] ?? 0; };
+    const urgency = new Map(list.map(a => [a.address, Math.max(this.rank(a), ...this.tree(all, a.address).map(s => kidRank(s.t)))]));
     if (byPriority) list = [...list].sort((x, y) => urgency.get(y.address) - urgency.get(x.address) || this.since(y) - this.since(x) || y.seq - x.seq);
     const asleep = a => a.status === "idle" && !a.focused && !a.pinned && urgency.get(a.address) <= RANK.idle && now - this.since(a) >= SLEEP;
     const pinned = list.filter(a => a.pinned);

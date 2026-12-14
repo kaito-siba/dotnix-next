@@ -69,9 +69,8 @@ in
 
       # TUI 版の既定値と config.toml の上書きを合わせた割り当てを、app の
       # コマンドに読み替えたもの。app に相当するコマンドが無いものは移せない:
-      # last_pane (;), cycle_pane (o / tab / shift-tab), resize_mode (r,
-      # herdrdev/herdr-app#117), open_notification_target (shift-o),
-      # new_worktree (shift-g)。
+      # last_pane (;), cycle_pane (o / tab / shift-tab), open_notification_target
+      # (shift-o), new_worktree (shift-g)。
       prefixed = {
         # window を閉じても端末は core で動き続けるので、detach に当たる。
         "d" = "window.close";
@@ -119,6 +118,8 @@ in
         "f" = "mod.open:explorer";
         # app に copy mode は無いので、選択を動かす command を使う mod で作る。
         "[" = "mod.open:copy-mode";
+        # resize mode も無いので、pane.resize を h/j/k/l で呼ぶ mod で作る。
+        "r" = "mod.open:resize";
         # 自分の手を待っている物 (agent、Slack、commitment、CI) を並べる。
         "i" = "mod.open:inbox";
 
@@ -190,6 +191,10 @@ in
         };
         xdg.configFile."herdr-app/mods/copy-mode" = {
           source = ./mods/copy-mode;
+          recursive = true;
+        };
+        xdg.configFile."herdr-app/mods/resize" = {
+          source = ./mods/resize;
           recursive = true;
         };
 
