@@ -610,6 +610,12 @@ def summarize(job):
         if place["source"] != "sbx" or not place.get("transcript") or not place.get("session"):
             return
         job.update(transcript=place["transcript"], cwd=place["cwd"], session=place["session"])
+        # sandbox の中の Claude Code は host の hook を持たないので、再起動の後の起こし直し方はここから伝える (../claude-resume.nix)
+        try:
+            subprocess.run(["herdr-claude-resume", "sbx", job["terminal"], place["session"]],
+                           stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, timeout=20, check=False)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            print(f"task-notes: herdr-claude-resume: {e}", file=sys.stderr)
     base = STATE / (job.get("session") or Path(job["transcript"]).stem)
     STATE.mkdir(parents=True, exist_ok=True)
     pending = base.with_suffix(".pending")
