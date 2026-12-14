@@ -7,11 +7,11 @@
     { pkgs, lib, ... }:
     let
       pname = "smoothcsv";
-      version = "3.24.0";
+      version = "3.27.0";
 
       src = pkgs.fetchurl {
         url = "https://github.com/kohii/smoothcsv3/releases/download/v${version}/SmoothCSV_${version}_amd64.AppImage";
-        hash = "sha256-50Y15nuWWSqMg3z94r5CY8nRtW0DSSmDdFbyiLVLYuw=";
+        hash = "sha256-Il0oh9eFtXIcXW8BJtxJDOdjkIsspyzHI9izoU/EZ+c=";
       };
 
       contents = pkgs.appimageTools.extract { inherit pname version src; };
@@ -38,8 +38,8 @@
         inherit version;
 
         src = pkgs.fetchurl {
-          url = "https://github.com/kohii/smoothcsv3/releases/download/v${version}/SmoothCSV_universal.app.tar.gz";
-          hash = "sha256-mIzeCt4c1jSNTb739Cd9nzZZCJ9/hNmzEK/5uKEZyCk=";
+          url = "https://github.com/kohii/smoothcsv3/releases/download/v${version}/SmoothCSV_${version}_universal.app.tar.gz";
+          hash = "sha256-/ChM+UdeXUM4rs0TdqAX9ilaDoYqOKQgAbK0hqwCw3Y=";
         };
 
         sourceRoot = ".";
