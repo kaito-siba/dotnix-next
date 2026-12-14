@@ -114,14 +114,8 @@ def hook():
     send(pid, f"/dev/{tty}", token, ["claude", "--resume", session], event.get("cwd"))
 
 
-def sandbox_name(argv, cwd):
+def sandbox_name(args, cwd):
     """sbx run の引数か、workspace の folder から決めた sandbox の名前。決まらなければ None"""
-    args = argv[1:]
-    if "--cloud" in args or "run" not in args:
-        return None
-    args = args[args.index("run") + 1:]
-    if "--" in args:
-        args = args[:args.index("--")]
     boxes = json.loads(subprocess.run(["sbx", "ls", "--json"], capture_output=True, text=True, check=True).stdout)
     names = {box.get("name") for box in boxes} - {None}
     for i, arg in enumerate(args):
@@ -139,6 +133,27 @@ def sandbox_name(argv, cwd):
     return rooted[0] if len(rooted) == 1 else None
 
 
+def resume_args(argv, cwd):
+    """端末で動いている sbx を、同じ sandbox に入り直させる sbx の引数。agent の引数 (-- の後) は含めない。決まらなければ None"""
+    # 包まれた sbx は argv の先頭に interpreter が来るので、basename が sbx の所から読む
+    start = next((i for i, arg in enumerate(argv) if os.path.basename(arg) == "sbx"), None)
+    if start is None:
+        return None
+    args = argv[start + 1:]
+    if "--" in args:
+        args = args[:args.index("--")]
+    if "--cloud" in args:
+        return None
+    # sbx env run は folder の sbxenv.yaml から sandbox を決め、host 側の lifecycle コマンドや MCP も起こすので、同じ引数で入り直す
+    if args[:2] == ["env", "run"]:
+        return args
+    # sbx run の agent の位置引数は、sandbox が既にあると選ぶ prompt を出すので、名前で入り直す
+    if args[:1] == ["run"]:
+        name = sandbox_name(args[1:], cwd)
+        return ["run", "--name", name] if name else None
+    return None
+
+
 def sbx(terminal, session):
     if not SESSION_ID.match(session):
         return
@@ -153,9 +168,9 @@ def sbx(terminal, session):
     tty = os.readlink(f"/proc/{pid}/fd/0")
     if not token or not tty.startswith("/dev/pts/"):
         return
-    name = sandbox_name(fg.get("argv") or [], fg.get("cwd"))
-    if name:
-        send(pid, tty, token, ["herdr-sbx-resume", name, session], fg.get("cwd"))
+    args = resume_args(fg.get("argv") or [], fg.get("cwd"))
+    if args:
+        send(pid, tty, token, ["herdr-sbx-resume", session, *args], fg.get("cwd"))
 
 
 if __name__ == "__main__":

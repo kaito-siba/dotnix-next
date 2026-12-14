@@ -17,23 +17,25 @@
           exec ${pkgs.python3}/bin/python3 -I ${./claude-resume/claude-resume.py} "$@"
         '';
       };
-      # sbx の端末が失われた後に、core が走らせる物。sandbox を起こし直して同じ session を開く
+      # sbx の端末が失われた後に、core が走らせる物。sbx を元と同じ引数で起こし直して、同じ session を開く
       # sbx の CLI は daemon が居ないと呼んだ端末の中に daemon を起こし、その daemon は端末を閉じると herdr-core に kill される (../sbx/sbx.nix)
       # core は login より前に起きて端末を戻す事があるので、user service の daemon が上がるのを待つ
       sbx-resume = pkgs.writeShellApplication {
         name = "herdr-sbx-resume";
         text = ''
-          if [ $# -ne 2 ]; then
-            echo "usage: herdr-sbx-resume <sandbox> <session id>" >&2
+          if [ $# -lt 2 ]; then
+            echo "usage: herdr-sbx-resume <session id> <sbx の引数>..." >&2
             exit 2
           fi
+          session=$1
+          shift
           if ! systemctl --user is-active --quiet sbx-daemon; then
             echo "herdr-sbx-resume: sbx-daemon が上がるのを待っている" >&2
             until systemctl --user is-active --quiet sbx-daemon; do
               sleep 2
             done
           fi
-          exec sbx run --name "$1" -- --resume "$2"
+          exec sbx "$@" -- --resume "$session"
         '';
       };
       # SessionStart で /resume や /clear の後の session を、Stop で最初の発言のあった新しい session を伝える
