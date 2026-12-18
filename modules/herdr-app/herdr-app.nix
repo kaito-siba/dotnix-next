@@ -120,6 +120,9 @@ in
         "[" = "mod.open:copy-mode";
         # resize mode も無いので、pane.resize を h/j/k/l で呼ぶ mod で作る。
         "r" = "mod.open:resize";
+        # synchronize-panes も無いので、今の tab の全ての端末へ key を
+        # terminal.send_key で配る mod で作る。
+        "shift-y" = "mod.open:sync";
         # 自分の手を待っている物 (agent、Slack、commitment、CI) を並べる。
         "i" = "mod.open:inbox";
 
@@ -195,6 +198,10 @@ in
         };
         xdg.configFile."herdr-app/mods/resize" = {
           source = ./mods/resize;
+          recursive = true;
+        };
+        xdg.configFile."herdr-app/mods/sync" = {
+          source = ./mods/sync;
           recursive = true;
         };
 
