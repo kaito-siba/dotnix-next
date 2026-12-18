@@ -40,6 +40,7 @@ in
             hm.base
             hm.shell
             hm.cli-tools
+            hm.bee
             hm.bitwarden
             hm.neovim
             hm.obsidian
