@@ -5,26 +5,19 @@
     { inputs, pkgs, ... }:
     {
       # client-settings.json は app も書くので、activation でここの値だけを上書きで混ぜる
-      # (mutableClientSettings の既定)。package は下で入れるので、module には入れさせない
-      # (既定は nixpkgs の古い t3code)。
+      # (mutableClientSettings の既定)。package は `t3` CLI (既定は nixpkgs の古い
+      # t3code)。app が初回起動で ~/.local/bin に置く shim は nix 版では作られない。
       programs.t3code = {
         enable = true;
-        package = null;
+        package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.t3code;
         clientSettings = {
           # Enter は改行、mod+Enter で送る
           sendShortcut = "mod-enter";
         };
       };
 
-      home.packages =
-        let
-          llm-agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
-        in
-        [
-          llm-agents.t3code-desktop
-          # `t3` CLI。app が初回起動で ~/.local/bin に置く shim は nix 版では
-          # 作られないので、こちらで入れる。
-          llm-agents.t3code
-        ];
+      home.packages = [
+        inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.t3code-desktop
+      ];
     };
 }
