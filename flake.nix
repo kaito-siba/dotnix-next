@@ -68,10 +68,11 @@
     };
 
     # AI coding agent 系 (claude-code / codex / herdr / t3code) の取得元。bot が
-    # 毎日 bump するので latest は追わず commit で固定し、上げるときは 7 日以上
-    # 前の commit にする (中の各パッケージが release から 7 日以上空く)。
+    # 毎日 bump するので latest は追わず commit で固定し、上げるときは commit 時刻
+    # から 7 日 (日付でなく時刻で数える。CI の cooling が lastModified を見る) 以上
+    # 経った物にする (中の各パッケージも release から 7 日以上空く)。
     # nixpkgs を follows させると cache.numtide.com が効かなくなるので追わない。
-    llm-agents.url = "github:numtide/llm-agents.nix/32dfcfbb0ef5e4395c89ee955ebc4ada6a6a9f06";
+    llm-agents.url = "github:numtide/llm-agents.nix/92ed3c3ffc6ce4331415c5167b7f84068b9a4d46";
 
     # macOS の launcher。darwin 向けは署名済み bundle の fetchurl で、ソース
     # ビルドはできない (Xcode が要る)。release tag の commit には flake.nix が
