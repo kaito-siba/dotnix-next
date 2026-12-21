@@ -1,15 +1,13 @@
 {
-  nixpkgs.allowedUnfreePackages = [ "claude-code" ];
-
   # 以前は sadjow/claude-code-nix の latest を追っていたが、出たての版を即座に
-  # 取り込むので冷却期間の方針と合わない。nixpkgs-unstable は bot が頻繁に
-  # bump していて遅れは数日程度。stable (26.11) は追従が遅いので unstable から取る。
+  # 取り込むので冷却期間の方針と合わない。llm-agents は commit 固定で冷却期間を
+  # 担保している (flake.nix)。
   flake.modules.homeManager.claude-code =
-    { pkgs-unstable, ... }:
+    { inputs, pkgs, ... }:
     {
       programs.claude-code = {
         enable = true;
-        package = pkgs-unstable.claude-code;
+        package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code;
       };
     };
 }

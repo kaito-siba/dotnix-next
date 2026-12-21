@@ -33,11 +33,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    herdr = {
-      url = "github:ogulcancelik/herdr";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     # v5 (C++ native rewrite). Deliberately does NOT follow our nixpkgs:
     # overriding inputs changes the derivation hash and loses the
     # noctalia.cachix.org binary cache.
@@ -71,6 +66,12 @@
       url = "github:MontyTheSoftwareEngineer/fievel";
       flake = false;
     };
+
+    # AI coding agent 系 (claude-code / codex / herdr / t3code) の取得元。bot が
+    # 毎日 bump するので latest は追わず commit で固定し、上げるときは 7 日以上
+    # 前の commit にする (中の各パッケージが release から 7 日以上空く)。
+    # nixpkgs を follows させると cache.numtide.com が効かなくなるので追わない。
+    llm-agents.url = "github:numtide/llm-agents.nix/32dfcfbb0ef5e4395c89ee955ebc4ada6a6a9f06";
 
     # macOS の launcher。darwin 向けは署名済み bundle の fetchurl で、ソース
     # ビルドはできない (Xcode が要る)。release tag の commit には flake.nix が

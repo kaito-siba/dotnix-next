@@ -68,6 +68,7 @@ in
             hm.smoothcsv
             hm.video-player
             hm.herdr-app
+            hm.t3code
 
             # Tracking
             hm.activitywatch

@@ -22,9 +22,11 @@ const WIDE = /[\u3000-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uff60]/;
 // app を起動し直すと seq を 0 から数え直すので、前の起動で置いた物は seq が合っても使えない。見分けも付かないので、mod ごとに起動して最初の 1 度は、置いてある物を全て捨てて読み直す
 let started = false;
 
-// 選ぶ画面の操作の案内、質問の見出しの札 (☐ 次)、hc の注記。質問の中身ではないので拾わない
+// 選ぶ画面の操作の案内、質問の見出しの札 (2.1.339 から "Ask · 次"、それより前は "☐ 次")、hc の注記。質問の中身ではないので拾わない
 // 操作の案内は Claude Code の画面の字。Claude Code を上げて消えたら build が落ちる (../../task-notes.nix の claudeCodeMarks)。ここを変えたら、そちらも合わせる
-const CHROME = /^(?:\d+\.\s*)?(?:Type something\.?|Chat about this)$|Enter to (?:select|confirm)|to navigate|Esc to cancel|^\[hc\]|^[☐☒☑✔←→]/;
+// 2.1.339 から案内は小文字 ("enter to select · esc to cancel")、自由入力の行は "Type something else"、"Chat about this" は無い。
+// sbx の sandbox の中の Claude Code は nix の外で上がり古いままのことがあるので、前の字も落とす
+const CHROME = /^(?:\d+\.\s*)?(?:Type something(?: else|\.)?|Chat about this)$|enter to (?:select|confirm)|to navigate|esc to cancel|^Ask · |^\[hc\]|^[☐☒☑✔←→]/i;
 
 // 止まっている agent の画面の最後の数行。たいていは質問か、許可を求める prompt
 // 質問があれば、質問と番号の付いた選択肢だけを拾う。選ぶ画面は選択肢の説明と操作の案内で質問の後ろが長くなるので、質問は下から 30 行まで探す

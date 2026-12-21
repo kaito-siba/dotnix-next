@@ -326,6 +326,7 @@ def since(messages, through):
 
 
 # Claude Code が user の entry に足す物。開発者の言葉ではない
+# "Caveat:" は 2.1.339 で無くなったが、sbx の sandbox の中の古い Claude Code と前の transcript のために残す
 INSERTED = ("<system-reminder>", "<command-", "<local-command", "[Request interrupted", "Caveat:")
 
 
