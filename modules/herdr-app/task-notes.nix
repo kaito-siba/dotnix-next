@@ -51,7 +51,6 @@
           "<system-reminder>"
           "<local-command"
           "[Request interrupted"
-          "Caveat:"
           # Stop hook に渡る key
           "transcript_path"
           "last_assistant_message"
@@ -61,14 +60,12 @@
           "no-session-persistence"
           "max-budget-usd"
         ];
-        # 選ぶ画面の操作の案内 (CHROME)
+        # 選ぶ画面の操作の案内 (CHROME)。2.1.339 から案内は key と action を
+        # 組み立てた小文字の字になり、"enter to select" は字として残らない
         "mods/inbox/asks.js" = [
-          # 2.1.327 から "Enter to select" は key と action から組み立てられ、字として残らない
-          ''chord:"enter",action:"select"''
           "to navigate"
-          "Esc to cancel"
-          "Type something"
-          "Chat about this"
+          "esc to cancel"
+          "Type something else"
         ];
         "mods/scratchpad/main.js" = [
           "CLAUDE_CODE_TMPDIR"

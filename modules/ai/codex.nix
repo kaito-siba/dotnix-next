@@ -2,20 +2,18 @@
   # OpenAI Codex CLI, plus its home directory config and bubblewrap for
   # sandboxed runs.
   #
-  # 以前は upstream の musl リリースバイナリを手で pin していたが、nixpkgs
-  # に収録されたのでそちらに寄せた。hash 更新が要らず、cache.nixos.org に
-  # ビルド済みが載っていて、codex 本体に加えて codex-code-mode-host と
-  # シェル補完まで入る。stable (26.11) は追従が遅いので unstable から取る。
+  # claude-code などと揃えて llm-agents から取る。冷却期間は llm-agents の
+  # commit 固定で担保している (flake.nix)。
   flake.modules.homeManager.ai =
     {
+      inputs,
       lib,
       pkgs,
-      pkgs-unstable,
       ...
     }:
     {
       home.packages = [
-        pkgs-unstable.codex
+        inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex
       ]
       # bubblewrap は Linux 専用。darwin では codex が Seatbelt を使う。
       ++ lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.bubblewrap;
