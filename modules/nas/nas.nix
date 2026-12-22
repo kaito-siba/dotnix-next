@@ -10,6 +10,12 @@
         description = "/mnt/nas のファイルの所有者にする uid (ユーザーの uid は宣言されていないため実値を入れる)";
       };
 
+      options.nas.cacheDir = lib.mkOption {
+        type = lib.types.str;
+        default = "/var/cache/rclone";
+        description = "NAS への書き込みを upload 前に溜める rclone の VFS cache の置き場所";
+      };
+
       config = {
         # mount.rclone ヘルパーを PATH に置く
         environment.systemPackages = [ pkgs.rclone ];
@@ -51,7 +57,7 @@
             "gid=${toString config.users.groups.users.gid}"
             "args2env"
             "config=${config.sops.templates."rclone-nas.conf".path}"
-            "cache_dir=/var/cache/rclone"
+            "cache_dir=${config.nas.cacheDir}"
             "vfs_cache_mode=writes"
             "dir_cache_time=1m"
           ];
