@@ -10,5 +10,6 @@
     # RTX 5090 (GB202) の compute capability。llama-cpp の CUDA ビルドを
     # このアーキテクチャだけに絞る。
     home-manager.users.w963n.llama.cudaCapabilities = [ "12.0" ];
+    home-manager.users.w963n.llama.server.enable = true;
   };
 }
