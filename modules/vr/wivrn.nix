@@ -2,14 +2,14 @@
   # Meta Quest を WiVRn (OpenXR streaming) で繋いで Steam の VR game を遊ぶ。
   # Virtual Desktop / Quest Link の PC 側は Linux に無いため。
   # server は常駐させず、使うときに wivrn-dashboard から起動する。
+  # encoder は既定の Vulkan Video を使う。NVENC (cudaSupport) はフレームが欠けるたびに
+  # IDR を待って送信が止まり、VRChat で Vulkan より体感が悪かった。
   flake.modules.nixos.vr =
     { pkgs, ... }:
     {
       services.wivrn = {
         enable = true;
         openFirewall = true;
-        # NVENC は cudaSupport を立てた build にしか入らない
-        package = pkgs.wivrn.override { cudaSupport = true; };
         # Proton の container から WiVRn の runtime を見えるようにする
         steam.importOXRRuntimes = true;
       };
