@@ -18,7 +18,7 @@
         serviceConfig = {
           User = "rkv12";
           WorkingDirectory = "/home/rkv12/repos/github.com/kaito-siba/anime-tts-factory";
-          ExecStart = "/run/current-system/sw/bin/nix develop --command atf irodori serve main5 --checkpoint checkpoint_0001500";
+          ExecStart = "/run/current-system/sw/bin/nix develop --command atf irodori serve main5";
           Restart = "on-failure";
           RestartSec = 10;
         };
