@@ -74,6 +74,8 @@ in
             hm.smoothcsv
             hm.video-player
             hm.herdr-app
+            hm.t3code
+            hm."t3code/server"
 
             # Tracking
             hm.activitywatch
