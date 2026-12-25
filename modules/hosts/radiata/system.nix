@@ -9,7 +9,6 @@
     # LAN に置いたままなので acceptRoutes は使わない
     tailscale = {
       operator = "rkv12";
-      ssh = true;
       acceptDns = true;
     };
 

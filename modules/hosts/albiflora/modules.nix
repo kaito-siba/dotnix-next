@@ -11,7 +11,6 @@ in
         shell
         openssh
         virtualisation
-        tailscale
         noctalia
         sbx
         bitwarden

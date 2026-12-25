@@ -2,7 +2,7 @@
   flake.modules.nixos."hosts/sanguinea" = {
     nas.uid = 1001; # w963n
 
-    # tag:agent のホスト。tailnet の policy で Tailscale SSH もサブネットルートも許可されていない
+    # tag:agent のホスト。tailnet の policy でサブネットルートは許可されていない
     tailscale = {
       operator = "w963n";
       acceptDns = true;

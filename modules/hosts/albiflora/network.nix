@@ -10,8 +10,6 @@
 
         # 445: SMB share served by a container on this host
         allowedTCPPorts = [ 445 ];
-
-        interfaces."tailscale0".allowedTCPPorts = [ 8181 ];
       };
     };
   };
