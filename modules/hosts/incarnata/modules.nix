@@ -14,7 +14,6 @@ in
         homebrew
         desktop
         fonts
-        tailscale
         activitywatch
 
         # Development

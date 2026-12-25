@@ -6,6 +6,12 @@
 
     nas.uid = 1000; # rkv12
 
+    # LAN に置いたままなので acceptRoutes は使わない
+    tailscale = {
+      operator = "rkv12";
+      acceptDns = true;
+    };
+
     programs.nh.flake = "/home/rkv12/repos/github.com/kaito-siba/dotnix-next";
 
     # Auto-login target for the tuigreet session configured in modules/niri.
