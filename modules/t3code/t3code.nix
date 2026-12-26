@@ -1,23 +1,36 @@
 {
-  # GUI front end for coding agents (Claude Code / Codex). nixpkgs の t3code は
-  # 追従が遅いので llm-agents から取る。
+  # GUI front end for coding agents (Claude Code / Codex / Antigravity). nixpkgs の
+  # t3code は追従が遅いので llm-agents から取る。
   flake.modules.homeManager.t3code =
     { inputs, pkgs, ... }:
+    let
+      llm-agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+    in
     {
       # client-settings.json は app も書くので、activation でここの値だけを上書きで混ぜる
       # (mutableClientSettings の既定)。package は `t3` CLI (既定は nixpkgs の古い
       # t3code)。app が初回起動で ~/.local/bin に置く shim は nix 版では作られない。
       programs.t3code = {
         enable = true;
-        package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.t3code;
+        package = llm-agents.t3code;
         clientSettings = {
           # Enter は改行、mod+Enter で送る
           sendShortcut = "mod-enter";
         };
+        # Antigravity は既定で無効。settings.json も server が書くので、この値だけを混ぜる。
+        # Google への sign-in は host ごとに app の provider 設定から行う。
+        userSettings.providerInstances.antigravity = {
+          driver = "antigravity";
+          enabled = true;
+        };
       };
 
       home.packages = [
-        inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.t3code-desktop
+        llm-agents.t3code-desktop
+        # t3code の wrapper は agy を PATH に足さないので、profile に入れて server に
+        # 見つけさせる。app の設定画面から入れる版 (~/.t3 に落ちる) があるとそちらが
+        # 優先され、llm-agents の固定が効かなくなる。
+        llm-agents.antigravity-cli
       ];
     };
 }
