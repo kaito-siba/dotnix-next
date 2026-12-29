@@ -67,7 +67,7 @@
       flake = false;
     };
 
-    # AI coding agent 系 (claude-code / codex / herdr / t3code) の取得元。bot が
+    # AI coding agent 系 (claude-code / codex / opencode / herdr / t3code) の取得元。bot が
     # 毎日 bump するので latest は追わず commit で固定し、上げるときは commit 時刻
     # から 7 日 (日付でなく時刻で数える。CI の cooling が lastModified を見る) 以上
     # 経った物にする (中の各パッケージも release から 7 日以上空く)。
