@@ -1,6 +1,6 @@
 {
-  # GUI front end for coding agents (Claude Code / Codex / Antigravity). nixpkgs の
-  # t3code は追従が遅いので llm-agents から取る。
+  # GUI front end for coding agents (Claude Code / Codex / Antigravity /
+  # OpenCode). nixpkgs の t3code は追従が遅いので llm-agents から取る。
   flake.modules.homeManager.t3code =
     { inputs, pkgs, ... }:
     let
@@ -17,11 +17,20 @@
           # Enter は改行、mod+Enter で送る
           sendShortcut = "mod-enter";
         };
-        # Antigravity は既定で無効。settings.json も server が書くので、この値だけを混ぜる。
-        # Google への sign-in は host ごとに app の provider 設定から行う。
-        userSettings.providerInstances.antigravity = {
-          driver = "antigravity";
-          enabled = true;
+        # Antigravity と OpenCode は既定で無効。settings.json も server が書くので、
+        # この値だけを混ぜる。
+        userSettings.providerInstances = {
+          # Google への sign-in は host ごとに app の provider 設定から行う。
+          antigravity = {
+            driver = "antigravity";
+            enabled = true;
+          };
+          # binary は modules/ai/opencode.nix。無料 model 以外の認証は host ごとに
+          # `opencode auth login` で行う。
+          opencode = {
+            driver = "opencode";
+            enabled = true;
+          };
         };
       };
 
