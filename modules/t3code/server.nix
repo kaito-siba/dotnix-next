@@ -25,6 +25,8 @@
           Environment = [
             "PATH=${config.home.profileDirectory}/bin:/run/wrappers/bin:/run/current-system/sw/bin"
           ];
+          # 既定の on-failure だと正常終了したときに止まったままになる
+          Restart = lib.mkForce "always";
           # 動いている turn を片付ける間を待つ
           TimeoutStopSec = 30;
         };
