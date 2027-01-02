@@ -28,6 +28,8 @@ require("lazy").setup({
     { import = "lazyvim.plugins.extras.lang.yaml" },
     { import = "lazyvim.plugins.extras.lang.toml" },
     { import = "lazyvim.plugins.extras.lang.markdown" },
+    -- go (modules/dev/go.nix)
+    { import = "lazyvim.plugins.extras.lang.go" },
     -- nix (modules/dev/nix.nix)
     { import = "lazyvim.plugins.extras.lang.nix" },
     -- php (modules/dev/php.nix)
